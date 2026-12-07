@@ -53,7 +53,7 @@ tests/              unit tests (run on CPU with fakes, no model needed)
 reports/            generated results (phase0/, phase1/, ...)
 ```
 
-## Running on the university HPC (SLURM, A100)
+## Running on a HPC (SLURM, A100)
 
 Works on both A100 40GB and 80GB: Qwen2.5-3B in bf16 needs about 7 GB. The smoke test records which
 variant you got so Phase 2 can size vLLM's memory settings.
