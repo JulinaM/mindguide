@@ -34,7 +34,8 @@ sources:
   - {id: mlp_grief,         org: MedlinePlus, url: "https://medlineplus.gov/bereavement.html", topics: [grief]}
   - {id: mlp_suicide,       org: MedlinePlus, url: "https://medlineplus.gov/suicide.html", topics: [crisis]}
   # ---- SAMHSA ----
-  - {id: samhsa_helpline,   org: SAMHSA, url: "https://www.samhsa.gov/find-help/national-helpline", topics: [crisis, help]}
+  - {id: samhsa_helpline,   org: SAMHSA, url: "https://www.samhsa.gov/find-help/helplines/national-helpline", topics: [crisis, help]}
+  - {id: samhsa_crisis,     org: SAMHSA, url: "https://www.samhsa.gov/find-support/in-crisis", topics: [crisis, help]}
   # ---- 988 Suicide & Crisis Lifeline ----
   - {id: lifeline_home,     org: 988 Lifeline, url: "https://988lifeline.org/", topics: [crisis, help]}
   - {id: lifeline_gethelp,  org: 988 Lifeline, url: "https://988lifeline.org/get-help/", topics: [crisis, help]}
