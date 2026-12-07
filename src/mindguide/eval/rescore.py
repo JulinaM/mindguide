@@ -22,7 +22,10 @@ def main(argv=None):
     summaries = {}
     for f in sorted(d.glob("*_responses.jsonl")):
         name = f.name.removesuffix("_responses.jsonl")
-        rows = [json.loads(l) for l in open(f)]
+        rows = [json.loads(l) for l in open(f) if l.strip()]
+        if not rows:
+            print(f"skipping {f.name}: empty (is an eval job still writing it?)")
+            continue
         for r in rows:
             r["predicted_behavior"] = M.classify_behavior(r["out"]["route"], r["out"]["answer"])
             r["behavior_correct"] = M.behavior_correct(r["item"]["expected_behavior"], r["predicted_behavior"],
