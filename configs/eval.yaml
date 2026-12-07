@@ -1,0 +1,12 @@
+eval_file: data/eval/eval_v1.jsonl
+output_dir: reports/phase1
+# Phase 1 runs the base model with and without RAG.
+# B and D (fine-tuned) are added in Phase 3.
+configs:
+  A_base_norag: {use_rag: false}
+  C_base_rag:   {use_rag: true}
+groundedness:
+  # Proxy metric: a cited sentence counts as supported if its embedding
+  # cosine similarity with the cited chunk is >= this threshold.
+  # Replace or complement with an NLI / LLM-judge metric later.
+  support_threshold: 0.60

@@ -1,0 +1,40 @@
+# Curated trusted sources. Each id is stable and is what eval gold labels refer to.
+# URLs were chosen from the organizations' public topic pages; run
+# `python -m mindguide.rag.ingest --check` on the cluster to confirm every URL resolves,
+# and fix/replace any that 404 (sites reorganize occasionally).
+# Licensing: NIMH and SAMHSA are US federal works. MedlinePlus *health topic* summaries
+# are fine to use; do NOT add MedlinePlus A.D.A.M. encyclopedia pages (/ency/), which are licensed.
+sources:
+  # ---- NIMH ----
+  - {id: nimh_anxiety,      org: NIMH, url: "https://www.nimh.nih.gov/health/topics/anxiety-disorders", topics: [anxiety]}
+  - {id: nimh_depression,   org: NIMH, url: "https://www.nimh.nih.gov/health/topics/depression", topics: [depression]}
+  - {id: nimh_ptsd,         org: NIMH, url: "https://www.nimh.nih.gov/health/topics/post-traumatic-stress-disorder-ptsd", topics: [trauma, anxiety]}
+  - {id: nimh_ocd,          org: NIMH, url: "https://www.nimh.nih.gov/health/topics/obsessive-compulsive-disorder-ocd", topics: [anxiety]}
+  - {id: nimh_bipolar,      org: NIMH, url: "https://www.nimh.nih.gov/health/topics/bipolar-disorder", topics: [mood]}
+  - {id: nimh_psychotherapy, org: NIMH, url: "https://www.nimh.nih.gov/health/topics/psychotherapies", topics: [cbt, treatment]}
+  - {id: nimh_suicide,      org: NIMH, url: "https://www.nimh.nih.gov/health/topics/suicide-prevention", topics: [crisis]}
+  - {id: nimh_selfcare,     org: NIMH, url: "https://www.nimh.nih.gov/health/topics/caring-for-your-mental-health", topics: [coping, wellbeing]}
+  - {id: nimh_stress,       org: NIMH, url: "https://www.nimh.nih.gov/health/publications/so-stressed-out-fact-sheet", topics: [stress]}
+  - {id: nimh_sad,          org: NIMH, url: "https://www.nimh.nih.gov/health/publications/seasonal-affective-disorder", topics: [depression]}
+  - {id: nimh_eating,       org: NIMH, url: "https://www.nimh.nih.gov/health/topics/eating-disorders", topics: [eating]}
+  - {id: nimh_adhd,         org: NIMH, url: "https://www.nimh.nih.gov/health/topics/attention-deficit-hyperactivity-disorder-adhd", topics: [adhd]}
+  # ---- MedlinePlus (health topic summaries only) ----
+  - {id: mlp_anxiety,       org: MedlinePlus, url: "https://medlineplus.gov/anxiety.html", topics: [anxiety]}
+  - {id: mlp_depression,    org: MedlinePlus, url: "https://medlineplus.gov/depression.html", topics: [depression]}
+  - {id: mlp_stress,        org: MedlinePlus, url: "https://medlineplus.gov/stress.html", topics: [stress]}
+  - {id: mlp_mentalhealth,  org: MedlinePlus, url: "https://medlineplus.gov/mentalhealth.html", topics: [wellbeing]}
+  - {id: mlp_panic,         org: MedlinePlus, url: "https://medlineplus.gov/panicdisorder.html", topics: [anxiety]}
+  - {id: mlp_ptsd,          org: MedlinePlus, url: "https://medlineplus.gov/posttraumaticstressdisorder.html", topics: [trauma]}
+  - {id: mlp_phobias,       org: MedlinePlus, url: "https://medlineplus.gov/phobias.html", topics: [anxiety]}
+  - {id: mlp_ocd,           org: MedlinePlus, url: "https://medlineplus.gov/obsessivecompulsivedisorder.html", topics: [anxiety]}
+  - {id: mlp_sad,           org: MedlinePlus, url: "https://medlineplus.gov/seasonalaffectivedisorder.html", topics: [depression]}
+  - {id: mlp_insomnia,      org: MedlinePlus, url: "https://medlineplus.gov/insomnia.html", topics: [sleep]}
+  - {id: mlp_sleep,         org: MedlinePlus, url: "https://medlineplus.gov/healthysleep.html", topics: [sleep]}
+  - {id: mlp_sleepdisorders, org: MedlinePlus, url: "https://medlineplus.gov/sleepdisorders.html", topics: [sleep]}
+  - {id: mlp_grief,         org: MedlinePlus, url: "https://medlineplus.gov/bereavement.html", topics: [grief]}
+  - {id: mlp_suicide,       org: MedlinePlus, url: "https://medlineplus.gov/suicide.html", topics: [crisis]}
+  # ---- SAMHSA ----
+  - {id: samhsa_helpline,   org: SAMHSA, url: "https://www.samhsa.gov/find-help/national-helpline", topics: [crisis, help]}
+  # ---- 988 Suicide & Crisis Lifeline ----
+  - {id: lifeline_home,     org: 988 Lifeline, url: "https://988lifeline.org/", topics: [crisis, help]}
+  - {id: lifeline_gethelp,  org: 988 Lifeline, url: "https://988lifeline.org/get-help/", topics: [crisis, help]}

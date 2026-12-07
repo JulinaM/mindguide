@@ -1,0 +1,22 @@
+# Knowledge-base ingestion and retrieval
+sources_file: configs/sources.yaml
+raw_dir: data/raw
+processed_dir: data/processed
+
+chunking:
+  max_words: 300        # ~400 tokens for English prose
+  overlap_words: 50
+  min_words: 40         # drop tiny fragments (nav leftovers, captions)
+
+embedding:
+  model: BAAI/bge-small-en-v1.5
+  # BGE v1.5 recommends this instruction on queries (not on passages)
+  query_instruction: "Represent this sentence for searching relevant passages: "
+  batch_size: 64
+  device: cuda          # falls back to cpu if cuda is unavailable
+
+retrieval:
+  top_k: 5
+  # Below this cosine score for the best chunk, the pipeline abstains without calling the LLM.
+  # Tune it on the eval set (see reports/phase1).
+  min_score: 0.45

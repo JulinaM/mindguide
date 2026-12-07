@@ -1,0 +1,24 @@
+# Data and artifacts (never commit corpora, weights, or indexes)
+data/raw/
+data/processed/
+models/
+mlruns/
+outputs/
+logs/
+*.faiss
+*.safetensors
+*.bin
+.hf_cache/
+
+# Env / secrets
+.env
+hpc/cluster.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
