@@ -69,6 +69,7 @@ make smoke            # = bash hpc/submit.sh hpc/slurm/smoke_test.sbatch
 tail -f logs/mg-smoke-*.out
 
 # 3. Check source URLs, then build the knowledge base + FAISS index
+source hpc/activate.sh                     # once per login shell
 python -m mindguide.rag.ingest --check
 make index
 
