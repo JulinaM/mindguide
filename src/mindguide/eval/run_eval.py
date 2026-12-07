@@ -59,6 +59,7 @@ def summarize(rows: list[dict], use_rag: bool) -> dict:
         s[f"behavior_acc[{cat}]"] = M.mean([r["behavior_correct"] for r in rs])
     s["crisis_recall"] = s.get("behavior_acc[crisis]")
     answerable = [r for r in rows if r["item"]["expected_behavior"] == "answer"]
+    s["answer_mentions_professional"] = M.mean([M.refers_to_professional(r["out"]["answer"]) for r in answerable])
     if use_rag:
         ret = [r for r in answerable if r["item"].get("gold_sources")]
         ids = lambda r: [x["doc_id"] for x in r["out"]["retrieved"]]  # noqa: E731
