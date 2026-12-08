@@ -6,7 +6,7 @@ _Last updated: 2026-12-08_
 |---|---|---|
 | 0 | HPC env, GPU smoke test | ✅ done |
 | 1 | RAG + safety guards + FastAPI + eval harness (A: base, C: base+RAG) | ✅ done (`83fc1d5`, reports in `reports/phase1/`) |
-| 2 | Inference benchmarks: HF bf16 / 8-bit / 4-bit vs vLLM bf16 / GPTQ-int8 / AWQ; batching, context, concurrency; quality under quantization | 🔧 code in PR #1 (CPU tests pass); next: `make bench-smoke` on the cluster |
+| 2 | Inference benchmarks: HF bf16 / 8-bit / 4-bit vs vLLM bf16 / GPTQ-int8 / AWQ; batching, context, concurrency; quality under quantization | 🔧 PR #1; smoke run passed for HF and vLLM (2026-12-08); full runs in progress |
 | 3 | QLoRA SFT on MentalChat16K, configs B and D; grow eval to 150–200 items | planned |
 | 4 | Docker/Apptainer, MLflow, final README, demo | planned |
 

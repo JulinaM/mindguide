@@ -127,10 +127,19 @@ def main(argv=None):
         any_r = next(iter(runs.values()))
         L.append(f"GPU {any_r.get('gpu')} · model `{any_r.get('model_id')}` · commit `{any_r.get('commit', '?')}` · "
                  f"{any_r['bench_config']['out_tokens']} fixed output tokens, greedy\n")
-        L += ["## Load time and memory\n", "| config | load s | weights GB (torch) | GPU used after load (nvidia-smi) |",
-              "|---|---|---|---|"]
+        L += ["## Load time and memory\n",
+              "| config | load s | weights GB | KV cache GB | KV cache capacity (tokens) | GPU used after load (nvidia-smi) |",
+              "|---|---|---|---|---|---|"]
         for n, r in runs.items():
-            L.append(f"| {n} | {_fmt(r['load_time_s'])} | {_fmt(r.get('weights_mem_gb'))} | {_fmt(r.get('smi_used_gb_after_load'))} |")
+            m = r.get("memory", {})
+            w = r.get("weights_mem_gb") if r.get("backend") == "hf" else m.get("vllm_weights_gb")
+            kv_tok = m.get("vllm_kv_cache_tokens")
+            L.append(f"| {n} | {_fmt(r['load_time_s'])} | {_fmt(w)} | {_fmt(m.get('vllm_kv_cache_gb'))} | "
+                     f"{f'{kv_tok:,}' if kv_tok else '–'} | {_fmt(r.get('smi_used_gb_after_load'))} |")
+        L.append("\nHF weights are torch's allocation after load; HF grows its KV cache per request, so it has no fixed "
+                 "capacity. vLLM figures come from its startup log: it reserves `gpu_memory_utilization` of the GPU "
+                 "and fills everything beyond the weights with KV cache, which is why nvidia-smi shows ~34 GB for "
+                 "every vLLM config.")
         L += ["\n## Single-request latency (batch 1)\n",
               "| config | bucket | prompt tok | TTFT p50 s | ITL p50 ms | latency p50 s | latency p95 s | tok/s |",
               "|---|---|---|---|---|---|---|---|"]
@@ -154,7 +163,8 @@ def main(argv=None):
             for k, v in r.get("context", {}).items():
                 if k.isdigit() and "prompt_tokens" in v:
                     L.append(f"| {n} | {v['prompt_tokens']} | {_fmt(v['ttft_s'], 3)} | {_fmt(v['latency_s'], 3)} | "
-                             f"{_fmt(v['kv_cache_est_gb'], 3)} | {_fmt(v['peak_mem_gb'])} |")
+                             f"{_fmt(v['kv_cache_est_gb'], 3)} | "
+                             f"{_fmt(v['peak_mem_gb']) if r.get('backend') == 'hf' else '– (pre-allocated)'} |")
     if loads:
         L += ["\n## Concurrent serving (RAG prompts, streaming)\n",
               "| server | concurrency | req/s | out tok/s | TTFT p50 s | TTFT p95 s | ITL p50 ms | latency p95 s |",
@@ -164,6 +174,11 @@ def main(argv=None):
                 L.append(f"| {n} | {l['concurrency']} | {_fmt(l['requests_per_s'])} | {_fmt(l['output_tokens_per_s'], 0)} | "
                          f"{_fmt(l['ttft_s_p50'], 3)} | {_fmt(l['ttft_s_p95'], 3)} | {_fmt(l['itl_ms_p50'])} | "
                          f"{_fmt(l['latency_s_p95'])} |")
+        for n, r in loads.items():
+            m = r.get("memory") or {}
+            if m.get("vllm_kv_cache_tokens"):
+                L.append(f"\n`{n}` KV cache: {m['vllm_kv_cache_tokens']:,} tokens "
+                         f"({_fmt(m.get('vllm_kv_cache_gb'))} GB), weights {_fmt(m.get('vllm_weights_gb'))} GB.")
     made = charts(runs, loads, d)
     if made:
         L.append("\n## Charts\n")

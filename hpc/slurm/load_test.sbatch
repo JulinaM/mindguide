@@ -21,6 +21,9 @@ vllm serve $MODEL --dtype bfloat16 --gpu-memory-utilization 0.85 --max-model-len
   --port $PORT --disable-log-requests > logs/vllm-server-$SLURM_JOB_ID.log 2>&1 &
 SERVER_PID=$!
 run_load vllm_bf16
+OUT=reports/phase2; [[ "${BENCH_ARGS:-}" == *--quick* ]] && OUT=reports/phase2/smoke
+python -m mindguide.bench.vllm_mem --log logs/vllm-server-$SLURM_JOB_ID.log --into $OUT/load_vllm_bf16.json \
+  || echo "no memory info for vllm server"
 
 # 2) naive HF server (one request at a time). Uses the main env for transformers.
 MG_VENV_NAME=venv source "$SLURM_SUBMIT_DIR/hpc/common.sh"

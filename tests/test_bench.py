@@ -59,3 +59,42 @@ def test_with_ttft_probes_non_streaming_backend():
     r = with_ttft(NoStream(), [{"role": "user", "content": "q"}], max_new_tokens=11)
     assert abs(r.ttft_s - 0.03) < 1e-9 and r.extra["ttft_method"] == "1-token latency"
     assert abs(r.extra["itl_s"] - (0.13 - 0.03) / 10) < 1e-9
+
+
+VLLM_LOG = """INFO 12-08 15:58:01 [gpu_model_runner.py:2050] Model loading took 5.7915 GiB memory and 31.20 seconds
+INFO 12-08 15:58:40 [gpu_worker.py:290] Available KV cache memory: 26.41 GiB
+INFO 12-08 15:58:40 [kv_cache_utils.py:1001] GPU KV cache size: 769,280 tokens
+INFO 12-08 15:58:40 [kv_cache_utils.py:1005] Maximum concurrency for 8,192 tokens per request: 93.91x
+"""
+
+
+def test_parse_vllm_log_and_merge(tmp_path):
+    from mindguide.bench.vllm_mem import merge, parse_vllm_log
+
+    v = parse_vllm_log(VLLM_LOG)
+    assert v["vllm_kv_cache_tokens"] == 769280 and v["vllm_max_concurrency"] == 93.91
+    assert abs(v["vllm_weights_gb"] - 6.219) < 0.01 and abs(v["vllm_kv_cache_gb"] - 28.357) < 0.01
+    assert parse_vllm_log("nothing here")["vllm_weights_gb"] is None
+    log, js = tmp_path / "v.log", tmp_path / "vllm_bf16.json"
+    log.write_text(VLLM_LOG)
+    js.write_text(json.dumps({"config": "vllm_bf16"}))
+    merge(log, js)
+    assert json.loads(js.read_text())["memory"]["vllm_kv_cache_tokens"] == 769280
+
+
+def test_report_shows_vllm_memory(tmp_path):
+    from mindguide.bench.vllm_mem import parse_vllm_log
+
+    base = {"model_id": "m", "gpu": "g", "commit": "c", "bench_config": {"out_tokens": 64}, "load_time_s": 1.0}
+    (tmp_path / "hf_bf16.json").write_text(json.dumps({**base, "backend": "hf", "weights_mem_gb": 6.17,
+                                                       "smi_used_gb_after_load": 6.24}))
+    (tmp_path / "vllm_bf16.json").write_text(json.dumps({**base, "backend": "vllm", "smi_used_gb_after_load": 33.8,
+                                                         "memory": parse_vllm_log(VLLM_LOG),
+                                                         "context": {"512": {"prompt_tokens": 541, "ttft_s": 0.01,
+                                                                             "latency_s": 0.2, "kv_cache_est_gb": 0.02,
+                                                                             "peak_mem_gb": 34.1}}}))
+    report.main(["--dir", str(tmp_path)])
+    md = (tmp_path / "summary.md").read_text()
+    assert "| vllm_bf16 | 1.00 | 6.22 | 28.36 | 769,280 | 33.80 |" in md
+    assert "| hf_bf16 | 1.00 | 6.17 | – | – | 6.24 |" in md
+    assert "– (pre-allocated)" in md
