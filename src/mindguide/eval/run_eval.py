@@ -115,6 +115,7 @@ def main(argv=None):
     ap.add_argument("--inference-config", default="configs/inference.yaml")
     ap.add_argument("--only", nargs="*", help="subset of config names to run")
     ap.add_argument("--limit", type=int, help="first N items (for smoke runs)")
+    ap.add_argument("--out-dir", help="override output_dir (e.g. reports/phase2/quality_hf_4bit)")
     args = ap.parse_args(argv)
 
     import torch
@@ -127,7 +128,7 @@ def main(argv=None):
     items = [json.loads(l) for l in open(repo_path(cfg["eval_file"])) if l.strip()]
     if args.limit:
         items = items[: args.limit]
-    out_dir = repo_path(cfg["output_dir"])
+    out_dir = repo_path(args.out_dir or cfg["output_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
 
     backend = load_backend(args.inference_config)

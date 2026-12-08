@@ -8,7 +8,7 @@ if [[ -f "$REPO_ROOT/hpc/cluster.env" ]]; then
 fi
 MG_WORKDIR="${MG_WORKDIR:-${SCRATCH:-$HOME}/mindguide_work}"
 export HF_HOME="$MG_WORKDIR/hf_cache"
-export MG_VENV="$MG_WORKDIR/venv"
+export MG_VENV="$MG_WORKDIR/${MG_VENV_NAME:-venv}"
 export TOKENIZERS_PARALLELISM=false
 mkdir -p "$HF_HOME" "$REPO_ROOT/logs"
 

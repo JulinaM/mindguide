@@ -1,0 +1,6 @@
+backend: vllm
+model_id: Qwen/Qwen2.5-3B-Instruct
+dtype: bfloat16
+gpu_memory_utilization: 0.85   # of the A100 40GB; the rest is headroom for the embedder
+max_model_len: 8192
+generation: {max_new_tokens: 512, temperature: 0.0, repetition_penalty: 1.05}

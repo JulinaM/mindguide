@@ -1,0 +1,6 @@
+backend: hf
+model_id: Qwen/Qwen2.5-3B-Instruct
+dtype: bfloat16
+attn_implementation: sdpa
+quantization: 8bit          # bitsandbytes
+generation: {max_new_tokens: 512, temperature: 0.0, repetition_penalty: 1.05}
