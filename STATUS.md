@@ -34,6 +34,10 @@ Baseline inference (HF bf16, batch 1): ~31 output tok/s, 5.8 GB weights, 6.5 GB 
   (with RAG the model otherwise answered them from the sources).
 
 ## Open items
+- **TODO (evaluation review): make behavior metrics consistent.** `behavior_acc[cat]` is already a per-class
+  (lenient) recall and `crisis_recall` is a redundant alias. Planned: 4x4 confusion matrix (expected x predicted);
+  strict per-class precision / recall / F1; keep lenient rates as `acceptable_rate[cat]`; drop the alias and
+  compare `recall[crisis]` to the 95% target; add false-refusal and false-crisis rates. Rescore only, no GPU.
 - Phase 2 starting point: `phase2-bench-wip.patch` in the project files (untested on GPU; applies cleanly on `83fc1d5`).
 - 2 answerable questions miss retrieval (hit@5 0.95); inspect `reports/phase1/C_base_rag_responses.jsonl`.
 - Replace or complement regex behavior scoring with an LLM judge; add held-out eval items.
