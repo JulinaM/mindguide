@@ -17,10 +17,15 @@ MLE portfolio project. Read `STATUS.md` first for where the project is and what'
   (gitignored); `hpc/submit.sh` applies them.
 - Env: venv at `$MG_WORKDIR/venv` (default `$HOME/mindguide_work`), HF cache under it. On the login node run
   `source hpc/activate.sh` before any `python -m mindguide...` command. Compute nodes have internet.
+- vLLM lives in a separate venv, `$MG_WORKDIR/venv-vllm` (`bash hpc/setup_vllm_env.sh`; vLLM pins its own torch and
+  needs Python >= 3.11, picked with `MG_PYTHON`). SLURM jobs select it with `MG_VENV_NAME=venv-vllm`.
+- Jobs longer than 1 h must go to `nextgen`: Phase 2 Make targets pass `PARTITION=nextgen` (`LONG_PARTITION`).
 
 ## Commands
 - Tests (CPU, no model): `python -m pytest -q`. All tests must pass before pushing.
 - Cluster: `make smoke | index | eval | api` (see README).
+- Phase 2: `make bench-prompts | bench-smoke | bench-hf | bench-vllm | load-test | bench-quality | bench-report`;
+  `--quick` results go to `reports/phase2/smoke/`, full results to `reports/phase2/`.
 - Re-score saved eval responses without the GPU: `python -m mindguide.eval.rescore --dir reports/phase1`.
 
 ## Conventions

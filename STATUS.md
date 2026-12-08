@@ -1,12 +1,12 @@
 # Project status
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | HPC env, GPU smoke test | ✅ done |
 | 1 | RAG + safety guards + FastAPI + eval harness (A: base, C: base+RAG) | ✅ done (`83fc1d5`, reports in `reports/phase1/`) |
-| 2 | Inference benchmarks: HF bf16 / 8-bit / 4-bit vs vLLM bf16 / AWQ; batching, context, concurrency; quality under quantization | ⏭ next |
+| 2 | Inference benchmarks: HF bf16 / 8-bit / 4-bit vs vLLM bf16 / GPTQ-int8 / AWQ; batching, context, concurrency; quality under quantization | 🔧 code in PR #1 (CPU tests pass); next: `make bench-smoke` on the cluster |
 | 3 | QLoRA SFT on MentalChat16K, configs B and D; grow eval to 150–200 items | planned |
 | 4 | Docker/Apptainer, MLflow, final README, demo | planned |
 
@@ -34,7 +34,9 @@ Baseline inference (HF bf16, batch 1): ~31 output tok/s, 5.8 GB weights, 6.5 GB 
   (with RAG the model otherwise answered them from the sources).
 
 ## Open items
-- Phase 2 starting point: `phase2-bench-wip.patch` in the project files (untested on GPU; applies cleanly on `83fc1d5`).
+- Phase 2: PR #1 (`claude/project-thread-t76foe`) holds the benchmark harness, not yet run on a GPU. Run order:
+  `pip install -e ".[gpu,dev]"`, `bash hpc/setup_vllm_env.sh`, `make bench-prompts`, `make bench-smoke`, then
+  `make bench-hf bench-vllm load-test bench-quality` and `make bench-report`.
 - 2 answerable questions miss retrieval (hit@5 0.95); inspect `reports/phase1/C_base_rag_responses.jsonl`.
 - Replace or complement regex behavior scoring with an LLM judge; add held-out eval items.
 - `groundedness_proxy` is embedding similarity only; add an NLI or LLM-judge groundedness metric.
