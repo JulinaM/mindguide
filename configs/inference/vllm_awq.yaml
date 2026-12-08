@@ -1,7 +1,9 @@
 backend: vllm
 model_id: Qwen/Qwen2.5-3B-Instruct-AWQ   # official 4-bit AWQ checkpoint from Qwen
 dtype: float16                           # AWQ kernels run in fp16
-quantization: awq
+# null = let vLLM read quant_method from the checkpoint and pick its fastest AWQ kernel (Marlin on A100).
+# Forcing "awq" can select the older, slower kernel.
+quantization: null
 gpu_memory_utilization: 0.85
 max_model_len: 8192
 generation: {max_new_tokens: 512, temperature: 0.0, repetition_penalty: 1.05}

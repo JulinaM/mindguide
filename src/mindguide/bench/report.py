@@ -10,11 +10,11 @@ import json
 
 from mindguide.config import repo_path
 
-ORDER = ["hf_bf16", "hf_8bit", "hf_4bit", "vllm_bf16", "vllm_awq"]
+ORDER = ["hf_bf16", "hf_8bit", "hf_4bit", "vllm_bf16", "vllm_gptq_int8", "vllm_awq"]
 # Fixed categorical order (validated palette: CVD-separated; low contrast -> always direct-labeled + table)
 COLORS = {"hf_bf16": "#257de0", "hf_8bit": "#f47230", "hf_4bit": "#00b894", "vllm_bf16": "#f2a600",
-          "vllm_awq": "#ee7fac", "hf_server": "#257de0"}
-MARKERS = {"hf_bf16": "o", "hf_8bit": "s", "hf_4bit": "^", "vllm_bf16": "D", "vllm_awq": "v", "hf_server": "o"}
+          "vllm_awq": "#ee7fac", "vllm_gptq_int8": "#8b5cf6", "hf_server": "#257de0"}
+MARKERS = {"hf_bf16": "o", "hf_8bit": "s", "hf_4bit": "^", "vllm_bf16": "D", "vllm_awq": "v", "vllm_gptq_int8": "P", "hf_server": "o"}
 TEXT, MUTED, GRID = "#1f1f1f", "#6b6b6b", "#e6e6e6"
 
 
@@ -168,7 +168,9 @@ def main(argv=None):
     if made:
         L.append("\n## Charts\n")
         L += [f"![{m}]({m})" for m in made]
-    L.append("\nNotes: vLLM memory is whole-GPU usage from nvidia-smi because vLLM pre-allocates "
+    L.append("\nNotes: TTFT for in-process vLLM runs is the latency of a 1-token request (the offline engine "
+             "does not stream); the concurrent-serving table has vLLM's streamed TTFT. "
+             "vLLM memory is whole-GPU usage from nvidia-smi because vLLM pre-allocates "
              "`gpu_memory_utilization` for its KV cache; HF memory is torch's peak allocation. "
              "hf_server serializes requests (no batching), which is the naive-serving baseline.")
     (d / "summary.md").write_text("\n".join(L) + "\n")

@@ -1,6 +1,7 @@
 # Data and artifacts (never commit corpora, weights, or indexes)
 data/raw/
 data/processed/
+data/bench/          # benchmark prompts include scraped corpus text
 models/
 mlruns/
 outputs/

@@ -82,6 +82,11 @@ async def wait_ready(url: str, timeout_s: int = 900) -> str:
 
 async def amain(args):
     bc = load_yaml(args.bench_config)
+    if args.quick:
+        from mindguide.bench.benchmark import QUICK
+
+        bc = {**bc, **QUICK}
+        args.out_dir = args.out_dir if args.out_dir != "reports/phase2" else "reports/phase2/smoke"
     prompts = load_prompts(bc["prompts_file"])["sets"]["rag"]
     model = await wait_ready(args.url)
     lt = bc["load_test"]
@@ -105,6 +110,7 @@ def main(argv=None):
     ap.add_argument("--bench-config", default="configs/bench.yaml")
     ap.add_argument("--concurrency", type=int, nargs="*")
     ap.add_argument("--out-dir", default="reports/phase2")
+    ap.add_argument("--quick", action="store_true", help="tiny sweep, results in reports/phase2/smoke/")
     asyncio.run(amain(ap.parse_args(argv)))
 
 

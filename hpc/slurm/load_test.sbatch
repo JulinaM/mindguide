@@ -7,11 +7,12 @@
 # Concurrent serving: naive HF server vs vLLM OpenAI server, same client and prompts.
 export MG_VENV_NAME=venv-vllm
 source "$SLURM_SUBMIT_DIR/hpc/common.sh"
+[[ -f data/bench/prompts.json ]] || { echo "run make bench-prompts first" >&2; exit 1; }
 PORT=8001
 MODEL=Qwen/Qwen2.5-3B-Instruct
 
 run_load () {  # $1 = name; server already starting in background as $SERVER_PID
-  python -m mindguide.bench.load_test --url http://localhost:$PORT --name "$1" || echo "FAILED load $1"
+  python -m mindguide.bench.load_test --url http://localhost:$PORT --name "$1" ${BENCH_ARGS:-} || echo "FAILED load $1"
   kill $SERVER_PID || true; wait $SERVER_PID 2>/dev/null || true; sleep 5
 }
 
@@ -27,8 +28,8 @@ python -m mindguide.bench.hf_server --config configs/inference/hf_bf16.yaml --po
   > logs/hf-server-$SLURM_JOB_ID.log 2>&1 &
 SERVER_PID=$!
 # The naive server is serial, so high concurrency only adds queueing; cap the sweep to keep the job short.
-python -m mindguide.bench.load_test --url http://localhost:$PORT --name hf_server --concurrency 1 2 4 8 16 \
+python -m mindguide.bench.load_test --url http://localhost:$PORT --name hf_server ${BENCH_ARGS:-} --concurrency 1 2 4 8 16 \
   || echo "FAILED load hf_server"
 kill $SERVER_PID || true; wait $SERVER_PID 2>/dev/null || true
 
-python -m mindguide.bench.report
+python -m mindguide.bench.report $([[ "${BENCH_ARGS:-}" == *--quick* ]] && echo --dir reports/phase2/smoke)

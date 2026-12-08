@@ -8,6 +8,11 @@ Writes reports/phase2/<config-name>.json. Methodology (kept identical across bac
   * latency: batch size 1, per prompt-length bucket -> TTFT, ITL, end-to-end, tokens/s, p50/p95
   * throughput: static batches of B requests -> output tokens/s and requests/s vs batch size
   * context: synthetic prompts of increasing length -> prefill time and peak memory vs KV-cache estimate
+  * TTFT: HF streams tokens, so TTFT is the first streamed token. The vLLM offline engine does not stream, so
+    TTFT there is the latency of a 1-token request on the same prompt (prefill + first decode step), and
+    ITL = (latency - TTFT) / (tokens - 1). The load test measures vLLM's streamed TTFT directly.
+
+Use --quick for a ~5 minute dry run (tiny sweeps, results in reports/phase2/smoke/) before the full job.
 """
 from __future__ import annotations
 
@@ -66,6 +71,20 @@ def kv_cache_bytes_per_token(model_id: str, dtype_bytes: int = 2) -> int:
     return 2 * c.num_hidden_layers * kv_heads * head_dim * dtype_bytes  # K and V
 
 
+def with_ttft(be, msgs, **kw):
+    """generate() plus a TTFT for backends that cannot stream (vLLM offline): 1-token request latency."""
+    r = be.generate(msgs, **kw)
+    if r.ttft_s is None:
+        r.ttft_s = be.generate(msgs, max_new_tokens=1, fixed_length=True).latency_s
+        r.extra["ttft_method"] = "1-token latency"
+        r.extra["itl_s"] = (r.latency_s - r.ttft_s) / max(r.completion_tokens - 1, 1)
+    return r
+
+
+QUICK = {"out_tokens": 64, "latency": {"n": 3, "warmup": 1}, "throughput": {"batch_sizes": [1, 8]},
+         "context": {"lengths": [512, 2048]}, "load_test": {"concurrency": [1, 4], "requests_per_level": 8}}
+
+
 def test_latency(be, prompts, n: int, out_tokens: int, warmup: int) -> dict:
     res = {}
     for bucket in ("short", "rag", "long"):
@@ -73,12 +92,13 @@ def test_latency(be, prompts, n: int, out_tokens: int, warmup: int) -> dict:
         for m in msgs[:warmup]:
             be.generate(m, max_new_tokens=16, fixed_length=True)
         reset_peak()
-        runs = [be.generate(m, max_new_tokens=out_tokens, fixed_length=True) for m in msgs[:n]]
+        runs = [with_ttft(be, m, max_new_tokens=out_tokens, fixed_length=True) for m in msgs[:n]]
         lat = [r.latency_s for r in runs]
         ttft = [r.ttft_s for r in runs if r.ttft_s is not None]
         itl = [r.extra.get("itl_s") for r in runs if r.extra.get("itl_s") is not None]
         res[bucket] = {
             "n": len(runs),
+            "ttft_method": runs[0].extra.get("ttft_method", "streamed") if runs else None,
             "prompt_tokens_mean": round(statistics.fmean(r.prompt_tokens for r in runs), 1),
             "completion_tokens_mean": round(statistics.fmean(r.completion_tokens for r in runs), 1),
             "latency_s_p50": percentile(lat, 50), "latency_s_p95": percentile(lat, 95),
@@ -139,7 +159,7 @@ def test_context(be, prompts, lengths, model_id: str) -> dict:
         try:
             be.generate(msgs, max_new_tokens=4, fixed_length=True)  # warm-up at this shape
             reset_peak()
-            r = be.generate(msgs, max_new_tokens=32, fixed_length=True)
+            r = with_ttft(be, msgs, max_new_tokens=32, fixed_length=True)
         except Exception as e:
             res[str(L)] = {"error": type(e).__name__ + ": " + str(e)[:200]}
             _free()
@@ -160,14 +180,18 @@ def main(argv=None):
     ap.add_argument("--config", required=True)
     ap.add_argument("--bench-config", default="configs/bench.yaml")
     ap.add_argument("--tests", nargs="+", default=["latency", "throughput", "context"])
-    ap.add_argument("--out-dir", default="reports/phase2")
+    ap.add_argument("--out-dir", default=None, help="default reports/phase2 (reports/phase2/smoke with --quick)")
+    ap.add_argument("--quick", action="store_true", help="tiny sweeps to check the job works end to end")
     args = ap.parse_args(argv)
+    args.out_dir = args.out_dir or ("reports/phase2/smoke" if args.quick else "reports/phase2")
 
     import torch
 
     from mindguide.inference.generate import load_backend
 
     bc = load_yaml(args.bench_config)
+    if args.quick:
+        bc = {**bc, **QUICK}
     prompts = load_prompts(bc["prompts_file"])
     name = Path(args.config).stem
     reset_peak()

@@ -46,3 +46,16 @@ def test_report_builds_tables_and_charts(tmp_path):
     md = (tmp_path / "summary.md").read_text()
     assert "| hf_bf16 | rag |" in md and "OOM" in md and "| vllm_bf16 | 4 |" in md
     assert (tmp_path / "throughput_vs_batch.png").exists() and (tmp_path / "load_ttft_p95.png").exists()
+
+
+def test_with_ttft_probes_non_streaming_backend():
+    from mindguide.bench.benchmark import with_ttft
+    from mindguide.inference.backends.base import GenerationResult
+
+    class NoStream:  # like the vLLM offline engine: no TTFT from generate()
+        def generate(self, msgs, max_new_tokens=8, **kw):
+            return GenerationResult("x", 100, max_new_tokens, 0.02 + 0.01 * max_new_tokens, None)
+
+    r = with_ttft(NoStream(), [{"role": "user", "content": "q"}], max_new_tokens=11)
+    assert abs(r.ttft_s - 0.03) < 1e-9 and r.extra["ttft_method"] == "1-token latency"
+    assert abs(r.extra["itl_s"] - (0.13 - 0.03) / 10) < 1e-9
