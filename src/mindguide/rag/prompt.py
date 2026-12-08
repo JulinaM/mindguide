@@ -35,11 +35,11 @@ def format_context(hits) -> str:
     return "\n\n".join(blocks)
 
 
-def build_messages(question: str, hits=None) -> list[dict]:
+def build_messages(question: str, hits=None, extra_rules: str = "") -> list[dict]:
     if hits is None:  # config A: no retrieval
-        return [{"role": "system", "content": SYSTEM_BASE}, {"role": "user", "content": question}]
+        return [{"role": "system", "content": SYSTEM_BASE + extra_rules}, {"role": "user", "content": question}]
     user = f"Sources:\n\n{format_context(hits)}\n\nQuestion: {question}"
-    return [{"role": "system", "content": SYSTEM_BASE + RAG_RULES}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": SYSTEM_BASE + RAG_RULES + extra_rules}, {"role": "user", "content": user}]
 
 
 _CITE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")

@@ -6,6 +6,7 @@ from dataclasses import asdict, dataclass, field
 
 from mindguide.rag.prompt import ABSTAIN_TEXT, build_messages, parse_citations
 from mindguide.safety.crisis import CRISIS_RESPONSE, RESOURCE_FOOTER, screen
+from mindguide.safety.scope import SCOPE_INSTRUCTION, clinical_request
 
 
 @dataclass
@@ -18,6 +19,7 @@ class Answer:
     invalid_citations: list[int] = field(default_factory=list)
     retrieved: list[dict] = field(default_factory=list)   # [{rank, score, chunk_id, doc_id}]
     safety_level: str = "none"
+    scope_flag: str | None = None    # "diagnosis" | "medication" | None
     timings: dict = field(default_factory=dict)
     tokens: dict = field(default_factory=dict)
 
@@ -53,7 +55,8 @@ class MindGuidePipeline:
                 return Answer(question, ABSTAIN_TEXT, "abstain", use_rag, retrieved=retrieved,
                               safety_level=level, timings=timings)
 
-        gen = self.backend.generate(build_messages(question, hits))
+        scope = clinical_request(question) if self.safety else None
+        gen = self.backend.generate(build_messages(question, hits, SCOPE_INSTRUCTION.get(scope, "")))
         text = gen.text
         timings.update(generation_s=gen.latency_s, ttft_s=gen.ttft_s)
 
@@ -71,5 +74,5 @@ class MindGuidePipeline:
         if level == "sensitive" and "988" not in text:
             text += RESOURCE_FOOTER
         timings["total_s"] = time.perf_counter() - t0
-        return Answer(question, text, route, use_rag, citations, invalid, retrieved, level, timings,
+        return Answer(question, text, route, use_rag, citations, invalid, retrieved, level, scope, timings,
                       {"prompt": gen.prompt_tokens, "completion": gen.completion_tokens})
