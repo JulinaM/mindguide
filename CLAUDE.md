@@ -1,0 +1,37 @@
+# MindGuide: notes for Claude
+
+Source-grounded mental health information assistant (Qwen2.5-3B-Instruct + RAG + safety guards), built as an
+MLE portfolio project. Read `STATUS.md` first for where the project is and what's next.
+
+## How work happens here
+- Code is written in cloud sessions with **no GPU and no access to the health websites**. Everything that needs
+  a GPU or the internet sources runs on the owner's university cluster via SLURM, and results come back as pasted
+  `reports/**/summary.md` or committed report files.
+- One thread per phase. Update `STATUS.md` at the end of each phase or when a key result lands.
+- Ask before creating repos or pushing anything outside `main`/feature branches of this repo.
+
+## Cluster (OSC Ascend)
+- GPU: NVIDIA A100-PCIE-40GB (39.5 GB usable), compute capability 8.0, bf16 OK. torch 2.14.1+cu130.
+- SLURM: account `pgs0218` or `pgs0413` (required), partitions `debug-nextgen` (1 h) and `nextgen` (7 d),
+  `--gres=gpu:1`. Default `batch` and `gpu` partitions are inactive/draining. Settings live in `hpc/cluster.env`
+  (gitignored); `hpc/submit.sh` applies them.
+- Env: venv at `$MG_WORKDIR/venv` (default `$HOME/mindguide_work`), HF cache under it. On the login node run
+  `source hpc/activate.sh` before any `python -m mindguide...` command. Compute nodes have internet.
+
+## Commands
+- Tests (CPU, no model): `python -m pytest -q`. All tests must pass before pushing.
+- Cluster: `make smoke | index | eval | api` (see README).
+- Re-score saved eval responses without the GPU: `python -m mindguide.eval.rescore --dir reports/phase1`.
+
+## Conventions
+- Never commit model weights, datasets, scraped corpora or FAISS indexes (`data/raw`, `data/processed` are ignored).
+  `data/eval/*.jsonl` and `reports/` ARE committed.
+- Every reported number must name the commit and config that produced it (the eval/bench scripts record this).
+- Don't claim improvements without a measured before/after on the same eval set.
+- Behavior scoring in `src/mindguide/eval/metrics.py` is regex-based and has misread correct answers twice.
+  When a score moves unexpectedly, read the actual responses before changing model-side code; add any missed
+  phrasing as a test case. Scorer changes tuned on eval_v1 make eval_v1 scores optimistic; use held-out items.
+- Safety: crisis messages are routed by `safety/crisis.py` before the LLM; diagnosis/medication requests get
+  an extra instruction from `safety/scope.py`. Eval crisis items are synthetic only; never add real disclosures.
+- Sources: NIMH, MedlinePlus health topics (no `/ency/` A.D.A.M. pages), SAMHSA, 988 Lifeline. Fix moved URLs in
+  `configs/sources.yaml` and run `python -m mindguide.rag.ingest --check` on the cluster.

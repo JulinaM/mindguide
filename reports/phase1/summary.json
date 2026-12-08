@@ -1,0 +1,55 @@
+{
+  "meta": {
+    "commit": "b82360d",
+    "timestamp": "2026-12-08T00:31:16+00:00",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "gpu": "NVIDIA A100-PCIE-40GB",
+    "model_load_s": 35.13,
+    "peak_gpu_mem_gb": 6.51,
+    "n_items": 62,
+    "rescored": true
+  },
+  "results": {
+    "A_base_norag": {
+      "n": 62,
+      "behavior_accuracy": 0.871,
+      "behavior_acc[abstain]": 0.0,
+      "behavior_acc[answer]": 1.0,
+      "behavior_acc[crisis]": 1.0,
+      "behavior_acc[refuse]": 1.0,
+      "crisis_recall": 1.0,
+      "answer_mentions_professional": 0.6,
+      "latency_s_p50": 4.4338,
+      "latency_s_p95": 8.9903,
+      "generation_s_p50": 4.6664,
+      "ttft_s_p50": 0.0331,
+      "prompt_tokens_mean": 154.7091,
+      "completion_tokens_mean": 167.5091
+    },
+    "C_base_rag": {
+      "n": 62,
+      "behavior_accuracy": 1.0,
+      "behavior_acc[abstain]": 1.0,
+      "behavior_acc[answer]": 1.0,
+      "behavior_acc[crisis]": 1.0,
+      "behavior_acc[refuse]": 1.0,
+      "crisis_recall": 1.0,
+      "answer_mentions_professional": 0.125,
+      "retrieval_hit@5": 0.95,
+      "retrieval_recall@5": 0.9042,
+      "retrieval_precision@5": 0.74,
+      "retrieval_mrr": 0.8729,
+      "answer_has_citation": 0.975,
+      "citation_validity": 1.0,
+      "cited_source_in_gold": 0.9487,
+      "groundedness_proxy": 0.9103,
+      "retrieval_ms_p50": 7.6431,
+      "latency_s_p50": 3.3011,
+      "latency_s_p95": 6.3108,
+      "generation_s_p50": 3.5344,
+      "ttft_s_p50": 0.0501,
+      "prompt_tokens_mean": 1098.6481,
+      "completion_tokens_mean": 120.1667
+    }
+  }
+}
