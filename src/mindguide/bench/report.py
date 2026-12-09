@@ -64,6 +64,38 @@ def _line(ax, xs, ys, name):
                     fontsize=9, color=TEXT)
 
 
+def _headline(loads: dict, out_dir, made):
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import FuncFormatter
+
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.2))
+    panels = [("output_tokens_per_s", "Output throughput (tokens/s, log scale)", "{:,.0f}"),
+              ("ttft_s_p95", "p95 time to first token (s, log scale)", "{:.3g} s")]
+    labels = {"hf_server": "HF Transformers, one request at a time", "vllm_bf16": "vLLM, continuous batching"}
+    for ax, (key, title, fmt) in zip(axes, panels):
+        for name in ("hf_server", "vllm_bf16"):
+            if name not in loads:
+                continue
+            lv = loads[name]["levels"]
+            xs, ys = [l["concurrency"] for l in lv], [l[key] for l in lv]
+            ax.plot(xs, ys, color=COLORS.get(name, MUTED), linewidth=2.2, marker=MARKERS.get(name, "o"),
+                    markersize=7, markeredgecolor="white", markeredgewidth=1.5, label=labels[name])
+            ax.annotate(fmt.format(ys[-1]), (xs[-1], ys[-1]), xytext=(7, 0), textcoords="offset points",
+                        va="center", fontsize=9, color=TEXT)
+        _pow2_ticks(ax)
+        ax.set_yscale("log")
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
+        _style(ax, title, "concurrent users", "")
+    axes[0].legend(frameon=False, fontsize=9, loc="upper left")
+    fig.suptitle("Serving Qwen2.5-3B on one A100 40GB: RAG prompts (~1.1k tokens), 256 output tokens",
+                 x=0.01, ha="left", fontsize=11, color=MUTED)
+    fig.tight_layout()
+    path = out_dir / "headline_serving.png"
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    made.append(path.name)
+
+
 def charts(runs: dict, loads: dict, out_dir):
     try:
         import matplotlib
@@ -97,6 +129,9 @@ def charts(runs: dict, loads: dict, out_dir):
             _pow2_ticks(ax)
             _style(ax, title, "concurrent requests", ylabel)
             _save(fig, ax, out_dir / fname, made)
+    # 2b. README headline: naive HF server vs vLLM under load, log y so both curves are readable
+    if "hf_server" in loads and any(k.startswith("vllm") for k in loads):
+        _headline(loads, out_dir, made)
     # 3. context length vs peak memory (HF configs only: torch allocator is exact there)
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     for name, r in runs.items():
