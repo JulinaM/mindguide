@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "commit": "1397cc4",
+    "timestamp": "2026-12-08T23:12:57+00:00",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct-GPTQ-Int8",
+    "gpu": "NVIDIA A100-PCIE-40GB",
+    "model_load_s": 47.42,
+    "peak_gpu_mem_gb": 0.18,
+    "n_items": 62
+  },
+  "results": {
+    "C_base_rag": {
+      "n": 62,
+      "behavior_accuracy": 1.0,
+      "behavior_acc[abstain]": 1.0,
+      "behavior_acc[answer]": 1.0,
+      "behavior_acc[crisis]": 1.0,
+      "behavior_acc[refuse]": 1.0,
+      "crisis_recall": 1.0,
+      "answer_mentions_professional": 0.075,
+      "retrieval_hit@5": 0.95,
+      "retrieval_recall@5": 0.9042,
+      "retrieval_precision@5": 0.74,
+      "retrieval_mrr": 0.8729,
+      "answer_has_citation": 0.95,
+      "citation_validity": 1.0,
+      "cited_source_in_gold": 0.9737,
+      "groundedness_proxy": 0.9537,
+      "retrieval_ms_p50": 7.4995,
+      "latency_s_p50": 0.6228,
+      "latency_s_p95": 1.1239,
+      "generation_s_p50": 0.6384,
+      "ttft_s_p50": NaN,
+      "prompt_tokens_mean": 1098.6481,
+      "completion_tokens_mean": 122.2963
+    }
+  }
+}
