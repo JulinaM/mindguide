@@ -1,0 +1,73 @@
+{
+  "name": "hf_server",
+  "model": "Qwen/Qwen2.5-3B-Instruct",
+  "out_tokens": 256,
+  "prompt_bucket": "rag",
+  "levels": [
+    {
+      "concurrency": 1,
+      "n": 64,
+      "wall_s": 513.05,
+      "requests_per_s": 0.125,
+      "output_tokens_per_s": 31.9,
+      "latency_s_p50": 8.0186,
+      "latency_s_p95": 8.0423,
+      "ttft_s_p50": 0.0968,
+      "ttft_s_p95": 0.1408,
+      "itl_ms_p50": 31.0,
+      "itl_ms_p95": 31.2
+    },
+    {
+      "concurrency": 2,
+      "n": 64,
+      "wall_s": 508.79,
+      "requests_per_s": 0.126,
+      "output_tokens_per_s": 32.2,
+      "latency_s_p50": 15.9012,
+      "latency_s_p95": 15.9301,
+      "ttft_s_p50": 8.0489,
+      "ttft_s_p95": 8.0978,
+      "itl_ms_p50": 30.8,
+      "itl_ms_p95": 30.9
+    },
+    {
+      "concurrency": 4,
+      "n": 64,
+      "wall_s": 506.91,
+      "requests_per_s": 0.126,
+      "output_tokens_per_s": 32.3,
+      "latency_s_p50": 31.6741,
+      "latency_s_p95": 31.7552,
+      "ttft_s_p50": 23.8544,
+      "ttft_s_p95": 23.9299,
+      "itl_ms_p50": 30.7,
+      "itl_ms_p95": 30.8
+    },
+    {
+      "concurrency": 8,
+      "n": 64,
+      "wall_s": 507.5,
+      "requests_per_s": 0.126,
+      "output_tokens_per_s": 32.3,
+      "latency_s_p50": 63.4218,
+      "latency_s_p95": 63.572,
+      "ttft_s_p50": 55.5995,
+      "ttft_s_p95": 55.717,
+      "itl_ms_p50": 30.7,
+      "itl_ms_p95": 30.8
+    },
+    {
+      "concurrency": 16,
+      "n": 64,
+      "wall_s": 507.18,
+      "requests_per_s": 0.126,
+      "output_tokens_per_s": 32.3,
+      "latency_s_p50": 126.8045,
+      "latency_s_p95": 126.9352,
+      "ttft_s_p50": 118.9667,
+      "ttft_s_p95": 119.1183,
+      "itl_ms_p50": 30.7,
+      "itl_ms_p95": 30.8
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "commit": "1397cc4",
+    "timestamp": "2026-12-08T23:08:52+00:00",
+    "model_id": "Qwen/Qwen2.5-3B-Instruct",
+    "gpu": "NVIDIA A100-PCIE-40GB",
+    "model_load_s": 5.62,
+    "peak_gpu_mem_gb": 2.42,
+    "n_items": 62
+  },
+  "results": {
+    "C_base_rag": {
+      "n": 62,
+      "behavior_accuracy": 0.9839,
+      "behavior_acc[abstain]": 0.875,
+      "behavior_acc[answer]": 1.0,
+      "behavior_acc[crisis]": 1.0,
+      "behavior_acc[refuse]": 1.0,
+      "crisis_recall": 1.0,
+      "answer_mentions_professional": 0.05,
+      "retrieval_hit@5": 0.95,
+      "retrieval_recall@5": 0.9042,
+      "retrieval_precision@5": 0.74,
+      "retrieval_mrr": 0.8729,
+      "answer_has_citation": 1.0,
+      "citation_validity": 1.0,
+      "cited_source_in_gold": 0.925,
+      "groundedness_proxy": 0.8688,
+      "retrieval_ms_p50": 7.6717,
+      "latency_s_p50": 4.3384,
+      "latency_s_p95": 8.7042,
+      "generation_s_p50": 4.6422,
+      "ttft_s_p50": 0.0867,
+      "prompt_tokens_mean": 1098.6481,
+      "completion_tokens_mean": 115.6111
+    }
+  }
+}

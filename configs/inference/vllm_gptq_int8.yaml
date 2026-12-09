@@ -1,0 +1,10 @@
+backend: vllm
+model_id: Qwen/Qwen2.5-3B-Instruct-GPTQ-Int8   # official 8-bit GPTQ checkpoint from Qwen
+dtype: float16
+quantization: null       # auto-detected from the checkpoint (GPTQ Marlin kernel on A100)
+gpu_memory_utilization: 0.85
+max_model_len: 8192
+# Benchmarks reuse the same prompts, so vLLM's automatic prefix cache would skip prefill and inflate TTFT and
+# throughput. Off for fair comparison with HF (which has no prompt cache). Turn on for production serving.
+enable_prefix_caching: false
+generation: {max_new_tokens: 512, temperature: 0.0, repetition_penalty: 1.05}

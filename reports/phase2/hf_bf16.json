@@ -1,0 +1,186 @@
+{
+  "config": "hf_bf16",
+  "config_file": "configs/inference/hf_bf16.yaml",
+  "backend": "hf",
+  "model_id": "Qwen/Qwen2.5-3B-Instruct",
+  "quantization": "none",
+  "host": "a0285.ten.osc.edu",
+  "gpu": "NVIDIA A100-PCIE-40GB",
+  "load_time_s": 8.37,
+  "weights_mem_gb": 6.172,
+  "smi_used_gb_after_load": 6.235,
+  "smi_used_gb_before_load": 0.415,
+  "bench_config": {
+    "prompts_file": "data/bench/prompts.json",
+    "out_tokens": 256,
+    "latency": {
+      "n": 30,
+      "warmup": 3
+    },
+    "throughput": {
+      "batch_sizes": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ]
+    },
+    "context": {
+      "lengths": [
+        256,
+        512,
+        1024,
+        2048,
+        4096,
+        7680
+      ]
+    },
+    "load_test": {
+      "concurrency": [
+        1,
+        2,
+        4,
+        8,
+        16,
+        32,
+        64
+      ],
+      "requests_per_level": 64
+    }
+  },
+  "timestamp": "2026-12-08T17:42:38",
+  "commit": "1397cc4",
+  "latency": {
+    "short": {
+      "n": 30,
+      "ttft_method": "streamed",
+      "prompt_tokens_mean": 144.3,
+      "completion_tokens_mean": 256.0,
+      "latency_s_p50": 8.0962,
+      "latency_s_p95": 8.1106,
+      "ttft_s_p50": 0.0345,
+      "ttft_s_p95": 0.0352,
+      "itl_ms_p50": 31.6,
+      "tokens_per_s_mean": 31.6,
+      "peak_mem_gb": 6.2
+    },
+    "rag": {
+      "n": 30,
+      "ttft_method": "streamed",
+      "prompt_tokens_mean": 1133.1,
+      "completion_tokens_mean": 256.0,
+      "latency_s_p50": 8.1602,
+      "latency_s_p95": 8.1751,
+      "ttft_s_p50": 0.0512,
+      "ttft_s_p95": 0.0636,
+      "itl_ms_p50": 31.8,
+      "tokens_per_s_mean": 31.4,
+      "peak_mem_gb": 6.365
+    },
+    "long": {
+      "n": 30,
+      "ttft_method": "streamed",
+      "prompt_tokens_mean": 2720.1,
+      "completion_tokens_mean": 256.0,
+      "latency_s_p50": 8.2046,
+      "latency_s_p95": 8.2292,
+      "ttft_s_p50": 0.116,
+      "ttft_s_p95": 0.1471,
+      "itl_ms_p50": 31.7,
+      "tokens_per_s_mean": 31.2,
+      "peak_mem_gb": 6.635
+    }
+  },
+  "throughput": {
+    "1": {
+      "latency_s": 7.472,
+      "output_tokens_per_s": 34.3,
+      "requests_per_s": 0.134,
+      "peak_mem_gb": 6.285
+    },
+    "2": {
+      "latency_s": 8.444,
+      "output_tokens_per_s": 60.6,
+      "requests_per_s": 0.237,
+      "peak_mem_gb": 6.406
+    },
+    "4": {
+      "latency_s": 8.731,
+      "output_tokens_per_s": 117.3,
+      "requests_per_s": 0.458,
+      "peak_mem_gb": 6.746
+    },
+    "8": {
+      "latency_s": 8.903,
+      "output_tokens_per_s": 230.0,
+      "requests_per_s": 0.899,
+      "peak_mem_gb": 7.323
+    },
+    "16": {
+      "latency_s": 10.789,
+      "output_tokens_per_s": 379.6,
+      "requests_per_s": 1.483,
+      "peak_mem_gb": 9.08
+    },
+    "32": {
+      "latency_s": 17.708,
+      "output_tokens_per_s": 462.6,
+      "requests_per_s": 1.807,
+      "peak_mem_gb": 12.162
+    },
+    "64": {
+      "latency_s": 31.616,
+      "output_tokens_per_s": 518.2,
+      "requests_per_s": 2.024,
+      "peak_mem_gb": 18.146
+    }
+  },
+  "context": {
+    "kv_cache_bytes_per_token": 36864,
+    "256": {
+      "prompt_tokens": 285,
+      "ttft_s": 0.0344,
+      "latency_s": 1.015,
+      "kv_cache_est_gb": 0.0117,
+      "peak_mem_gb": 6.223
+    },
+    "512": {
+      "prompt_tokens": 541,
+      "ttft_s": 0.0334,
+      "latency_s": 1.014,
+      "kv_cache_est_gb": 0.0211,
+      "peak_mem_gb": 6.254
+    },
+    "1024": {
+      "prompt_tokens": 1053,
+      "ttft_s": 0.05,
+      "latency_s": 1.025,
+      "kv_cache_est_gb": 0.04,
+      "peak_mem_gb": 6.315
+    },
+    "2048": {
+      "prompt_tokens": 2077,
+      "ttft_s": 0.0923,
+      "latency_s": 1.075,
+      "kv_cache_est_gb": 0.0777,
+      "peak_mem_gb": 6.441
+    },
+    "4096": {
+      "prompt_tokens": 4125,
+      "ttft_s": 0.1842,
+      "latency_s": 1.167,
+      "kv_cache_est_gb": 0.1532,
+      "peak_mem_gb": 6.683
+    },
+    "7680": {
+      "prompt_tokens": 7709,
+      "ttft_s": 0.3592,
+      "latency_s": 1.338,
+      "kv_cache_est_gb": 0.2854,
+      "peak_mem_gb": 7.114
+    }
+  }
+}
