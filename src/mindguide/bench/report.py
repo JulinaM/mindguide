@@ -183,7 +183,9 @@ def main(argv=None):
     if made:
         L.append("\n## Charts\n")
         L += [f"![{m}]({m})" for m in made]
-    L.append("\nNotes: TTFT for in-process vLLM runs is the latency of a 1-token request (the offline engine "
+    L.append("\nNotes: vLLM runs use `enable_prefix_caching: false`: the benchmark reuses a fixed prompt set, and "
+             "cached prefill would make TTFT and throughput look better than a real workload of new questions. "
+             "TTFT for in-process vLLM runs is the latency of a 1-token request (the offline engine "
              "does not stream); the concurrent-serving table has vLLM's streamed TTFT. "
              "vLLM memory is whole-GPU usage from nvidia-smi because vLLM pre-allocates "
              "`gpu_memory_utilization` for its KV cache; HF memory is torch's peak allocation. "

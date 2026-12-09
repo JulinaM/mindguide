@@ -42,6 +42,9 @@ MLE portfolio project. Read `STATUS.md` first for where the project is and what'
   `data/eval/*.jsonl` and `reports/` ARE committed.
 - Every reported number must name the commit and config that produced it (the eval/bench scripts record this).
 - Don't claim improvements without a measured before/after on the same eval set.
+- Benchmarks reuse a fixed prompt set, so vLLM runs keep prefix caching OFF (`enable_prefix_caching: false`,
+  `--disable-prefix-caching`); otherwise cached prefill inflates TTFT/throughput. Sanity-check TTFT against the
+  compute floor: prefill needs ~2 x 3.1e9 x prompt_tokens FLOPs, at most 312 TFLOPS on the A100 (~22 ms per 1.1k tokens).
 - Behavior scoring in `src/mindguide/eval/metrics.py` is regex-based and has misread correct answers twice.
   When a score moves unexpectedly, read the actual responses before changing model-side code; add any missed
   phrasing as a test case. Scorer changes tuned on eval_v1 make eval_v1 scores optimistic; use held-out items.

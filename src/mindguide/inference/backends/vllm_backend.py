@@ -15,18 +15,21 @@ class VLLMBackend:
 
     def __init__(self, model_id: str, dtype: str = "bfloat16", generation: dict | None = None,
                  quantization: str | None = None, gpu_memory_utilization: float = 0.85,
-                 max_model_len: int = 8192, enforce_eager: bool = False, **_):
+                 max_model_len: int = 8192, enforce_eager: bool = False,
+                 enable_prefix_caching: bool = True, **_):
         from vllm import LLM
 
         t0 = time.perf_counter()
         self.llm = LLM(model=model_id, dtype=dtype,
                        quantization=None if quantization in (None, "none") else quantization,
                        gpu_memory_utilization=gpu_memory_utilization, max_model_len=max_model_len,
-                       enforce_eager=enforce_eager, seed=0)
+                       enforce_eager=enforce_eager, enable_prefix_caching=enable_prefix_caching,
+                       seed=0)
         self.load_time_s = time.perf_counter() - t0
         self.tokenizer = self.llm.get_tokenizer()
         self.model_id = model_id
         self.quantization = quantization or "none"
+        self.enable_prefix_caching = enable_prefix_caching
         self.gen_defaults = generation or {}
 
     def _params(self, overrides: dict):

@@ -99,7 +99,8 @@ async def amain(args):
     out = repo_path(args.out_dir) / f"load_{args.name}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"name": args.name, "model": model, "out_tokens": bc["out_tokens"],
-                               "prompt_bucket": "rag", "levels": levels}, indent=2))
+                               "prompt_bucket": "rag", "prefix_caching": args.prefix_caching,
+                               "levels": levels}, indent=2))
     print(f"saved {out}")
 
 
@@ -110,6 +111,8 @@ def main(argv=None):
     ap.add_argument("--bench-config", default="configs/bench.yaml")
     ap.add_argument("--concurrency", type=int, nargs="*")
     ap.add_argument("--out-dir", default="reports/phase2")
+    ap.add_argument("--prefix-caching", choices=["on", "off", "n/a"], default="n/a",
+                    help="recorded in the result; set to match how the server was started")
     ap.add_argument("--quick", action="store_true", help="tiny sweep, results in reports/phase2/smoke/")
     asyncio.run(amain(ap.parse_args(argv)))
 

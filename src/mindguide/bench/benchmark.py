@@ -200,6 +200,7 @@ def main(argv=None):
     result = {
         "config": name, "config_file": args.config, "backend": be.name, "model_id": be.model_id,
         "quantization": be.quantization, "host": platform.node(),
+        "prefix_caching": getattr(be, "enable_prefix_caching", False),
         "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else "cpu",
         "load_time_s": round(be.load_time_s, 2),
         "weights_mem_gb": gpu_mem() if be.name == "hf" else None,
